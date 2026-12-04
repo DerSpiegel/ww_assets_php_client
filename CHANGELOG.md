@@ -1,9 +1,9 @@
 # Change Log
 
-## 12.0.0 - 2026-12-04
+## 12.0.1 - 2026-12-04
 
-Backward incompatible API change: In RemoveFolderRequest and UpdateFolderRequest, change the $id parameter type from string
-to AssetId.
+Backward incompatible API change: In RemoveFolderRequest, UpdateFolderRequest and FolderResponse, change the $id parameter 
+type from string to AssetId.
 
 Add ListFolderRequest.
 
