@@ -2,6 +2,7 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Api;
 
+use DerSpiegel\WoodWingAssetsClient\AssetId;
 use DerSpiegel\WoodWingAssetsClient\MapFromJson;
 use DerSpiegel\WoodWingAssetsClient\Response;
 
@@ -12,7 +13,7 @@ use DerSpiegel\WoodWingAssetsClient\Response;
 class FolderResponse extends Response
 {
     public function __construct(
-        #[MapFromJson] readonly string $id = '',
+        #[MapFromJson(conversion: 'stringToId')] readonly ?AssetId $id = null,
         /** @var array<string, mixed> */
         #[MapFromJson] readonly array $metadata = [],
         #[MapFromJson] readonly string $name = '',
