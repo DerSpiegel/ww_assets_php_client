@@ -1,6 +1,6 @@
 # Change Log
 
-Add Bruno request for "System metrics" API call.
+Add Bruno requests for "System metrics" and "List folder" API calls. Fix Bruno subcollections not inheriting authentication. 
 
 ## 11.2.0 - 2026-10-15
 

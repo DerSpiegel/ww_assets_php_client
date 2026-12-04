@@ -1,0 +1,37 @@
+info:
+  name: folder - list
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{assetsUrl}}/api/folder/list?id=&from=0&size=100&metadataToReturn=title"
+  params:
+    - name: id
+      value: ""
+      type: query
+    - name: from
+      value: "0"
+      type: query
+    - name: size
+      value: "100"
+      type: query
+    - name: metadataToReturn
+      value: title
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "metadata": {
+          "field": "value"
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
