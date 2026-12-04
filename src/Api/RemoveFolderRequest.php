@@ -2,7 +2,7 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Api;
 
-use BadFunctionCallException;
+use DerSpiegel\WoodWingAssetsClient\AssetId;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -16,18 +16,10 @@ class RemoveFolderRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $id = '',
+        readonly AssetId $id,
         readonly string $path = ''
     ) {
         parent::__construct($assetsClient);
-    }
-
-
-    public function validate(): void
-    {
-        if (trim($this->id) === '') {
-            throw new BadFunctionCallException(sprintf("%s: ID is empty in RemoveFolderRequest", __METHOD__));
-        }
     }
 
 
@@ -35,13 +27,16 @@ class RemoveFolderRequest extends Request
     {
         $this->validate();
 
-        $response = $this->assetsClient->apiRequest('DELETE', sprintf('folder/%s', $this->id));
+        $response = $this->assetsClient->apiRequest(
+            'DELETE',
+            sprintf('folder/%s', $this->id->id)
+        );
 
         $this->logger->info(
             'Folder removed',
             [
                 'method' => __METHOD__,
-                'id' => $this->id,
+                'id' => $this->id->id,
                 'folderPath' => $this->path,
                 'response' => $response
             ]
