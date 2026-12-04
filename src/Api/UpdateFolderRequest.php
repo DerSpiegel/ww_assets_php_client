@@ -2,7 +2,7 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Api;
 
-use BadFunctionCallException;
+use DerSpiegel\WoodWingAssetsClient\AssetId;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -16,7 +16,7 @@ class UpdateFolderRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $id = '',
+        readonly AssetId $id,
         readonly string $path = '',
         /** @var array<string, mixed> */
         readonly array $metadata = []
@@ -25,24 +25,18 @@ class UpdateFolderRequest extends Request
     }
 
 
-    public function validate(): void
-    {
-        if (trim($this->id) === '') {
-            throw new BadFunctionCallException(sprintf("%s: ID is empty in UpdateFolderRequest", __METHOD__));
-        }
-    }
-
-
     public function __invoke(): FolderResponse
     {
         $this->validate();
 
-        $response = $this->assetsClient->apiRequest('PUT', "folder/$this->id", [
-            'metadata' => (object)$this->metadata
-        ]);
+        $response = $this->assetsClient->apiRequest(
+            'PUT',
+            sprintf('folder/%s', $this->id->id),
+            ['metadata' => (object)$this->metadata]
+        );
 
         $this->logger->info(
-            sprintf('Updated metadata for folder <%s> (%s)', $this->path, $this->id),
+            sprintf('Updated metadata for folder <%s> (%s)', $this->path, $this->id->id),
             [
                 'method' => __METHOD__,
                 'folderPath' => $this->path,

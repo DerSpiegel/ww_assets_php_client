@@ -1,7 +1,7 @@
 info:
   name: updatebulk (using a query)
   type: http
-  seq: 19
+  seq: 20
 
 http:
   method: POST
@@ -14,7 +14,7 @@ http:
         value: ""
       - name: parseMetadataModifications
         type: text
-        value: ""
+        value: "false"
       - name: metadata
         type: text
         value: ""
@@ -25,8 +25,7 @@ http:
         disabled: true
       - name: async
         type: text
-        value: ""
-        disabled: true
+        value: "true"
   auth: inherit
 
 settings:
