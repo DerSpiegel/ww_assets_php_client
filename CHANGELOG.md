@@ -5,6 +5,8 @@
 Backward incompatible API change: In RemoveFolderRequest and UpdateFolderRequest, change the $id parameter type from string
 to AssetId.
 
+Add ListFolderRequest.
+
 Add Bruno requests for "System metrics" and "List folder" API calls. Fix Bruno subcollections not inheriting authentication. 
 
 ## 11.2.0 - 2026-10-15
