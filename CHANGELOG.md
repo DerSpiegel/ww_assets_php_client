@@ -1,5 +1,7 @@
 # Change Log
 
+## 12.1.0 - 2026-12-09
+
 PHP 8.6 is now supported.
 
 ## 12.0.1 - 2026-12-04
