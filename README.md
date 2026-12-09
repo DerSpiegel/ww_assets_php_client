@@ -94,6 +94,16 @@ To run the tests, first you need to build the Docker image:
 $ docker build -t ww-assets-client-php .
 ```
 
+### Running static code analysis
+
+After building the Docker image, run PHPStan like this:
+
+```
+$ docker run -it --rm \
+  --volume "$PWD":/usr/src/myapp --workdir /usr/src/myapp \
+  ww-assets-client-php php ./vendor/bin/phpstan analyse
+```
+
 ### Running unit tests
 
 Unit tests do not interact with an Assets server. You can always run them safely.

@@ -1,0 +1,11 @@
+includes:
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+parameters:
+    level: 5
+    strictRules:
+        allRules: false
+    paths:
+        - src/
+        - tests/
+    excludePaths:
+        - tests/Fixtures/

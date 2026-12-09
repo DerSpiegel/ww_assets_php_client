@@ -1,5 +1,7 @@
 # Change Log
 
+Add static code analysis using PHPStan.
+
 ## 12.1.0 - 2026-12-09
 
 PHP 8.6 is now supported.
