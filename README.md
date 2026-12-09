@@ -86,17 +86,69 @@ $ docker run -it --rm --name assets-client-example \
 
 ## Development
 
-See [Running tests](https://ww-elvis-php-client.readthedocs.io/en/latest/tests.html) for instructions on how to run unit and integration tests.
+### Building the Docker image
 
-To regenerate the documentation in docs/_build/html from the source files, run Sphinx:
+To run the tests, first you need to build the Docker image:
 
 ```
-$ docker run --rm --volume "$PWD":/usr/src/myapp --workdir /usr/src/myapp/docs sphinxdoc/sphinx:5.3.0 make html
+$ docker build -t ww-assets-client-php .
+```
+
+### Running unit tests
+
+Unit tests do not interact with an Assets server. You can always run them safely.
+
+After building the Docker image, run the unit tests like this:
+
+```
+$ docker run -it --rm \
+  --volume "$PWD":/usr/src/myapp --workdir /usr/src/myapp \
+  ww-assets-client-php ./vendor/bin/phpunit tests/Unit
+```
+
+### Configuration for integration tests
+
+Integration tests need an Assets server to perform real REST API requests against.
+To run them, you need to configure the Assets server first.
+
+WARNING:
+The Assets Client’s unit tests will create, modify and delete data on the Assets server you specify in your configuration!
+DO NOT configure a production system here – make sure to use a test/development server for testing!
+
+First, create a copy of the example configuration file `phpunit.xml.dist`, name it `phpunit.xml` and open it in your editor:
+
+```
+$ cp phpunit.xml.dist phpunit.xml
+$ vi phpunit.xml
+```
+
+In `phpunit.xml`, enter your Assets development server’s URL, username and password inside the `value` attributes in these lines:
+
+```
+<const name="ASSETS_URL" value="https://assets-test.example.com"/>
+<const name="ASSETS_USERNAME" value="username"/>
+<const name="ASSETS_PASSWORD" value="password"/>
+```
+
+And specify an Assets folder that the Assets Client integration tests can use for creating, modifying and deleting test data:
+
+```
+<const name="ASSETS_TESTS_FOLDER" value="/Danger Zone"/>
+```
+
+### Running integration tests
+
+Once the configuration is finished, you run the integration tests like this:
+
+```
+$ docker run -it --rm \
+  --volume "$PWD":/usr/src/myapp --workdir /usr/src/myapp \
+  ww-assets-client-php ./vendor/bin/phpunit tests/Integration
 ```
 
 ## Authors
 
-* [Tim Strehle](https://github.com/tistre) - https://twitter.com/tistre
+* [Tim Strehle](https://github.com/tistre) - https://www.strehle.de/tim/
 * [Luís Ferreira](https://github.com/lcpaf)
 
 ## License
