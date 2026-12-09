@@ -2,9 +2,9 @@
 
 namespace DerSpiegel\WoodWingAssetsClient;
 
-use Exception;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\ServerException;
+use Throwable;
 
 
 class AssetsHealth
@@ -24,13 +24,13 @@ class AssetsHealth
     }
 
 
-    public function setServiceIsAvailableByException(Exception $exception): void
+    public function setServiceIsAvailableByException(Throwable $exception): void
     {
         $this->setServiceIsAvailable(!$this->isServiceUnavailableException($exception));
     }
 
 
-    public function isServiceUnavailableException(Exception $exception): bool
+    public function isServiceUnavailableException(Throwable $exception): bool
     {
         // A "400 Bad Request" or "500 Internal Server Error" might be request specific, so we cannot assume that
         // other requests won't work.
