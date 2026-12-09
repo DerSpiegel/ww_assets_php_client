@@ -32,7 +32,6 @@ class VersionListRequest extends Request
     public function __invoke(): VersionListResponse
     {
         $this->validate();
-        $isRawJsonRequest = !empty($this->json);
 
         $httpResponse = $this->assetsClient->serviceRequest(
             'POST',
