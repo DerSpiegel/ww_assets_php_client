@@ -1,5 +1,7 @@
 # Change Log
 
+PHP 8.6 is now supported.
+
 ## 12.0.1 - 2026-12-04
 
 Backward incompatible API change: In RemoveFolderRequest, UpdateFolderRequest and FolderResponse, change the $id parameter 
