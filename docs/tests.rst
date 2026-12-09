@@ -7,13 +7,23 @@ This page explains how to set you up for testing, and how to run tests.
 Running unit tests
 ==================
 
-Unit tests do not interact with an Assets server. You can always run them safely, like this:
+Unit tests do not interact with an Assets server. You can always run them safely.
+
+PHPUnit needs the ``mbstring`` extension, which the official ``php:8.6-cli`` Docker image no longer includes.
+Build the image from the ``Dockerfile`` in this repository first (it adds ``mbstring``; PHP 8.6 by default):
+
+.. code-block:: bash
+
+    $ docker build -t ww-assets-client-php .  # Build the default version (8.6)
+    $ docker build --build-arg PHP_VERSION=8.5 -t ww-assets-client-php:8.5 .  # optional: Build another PHP version
+
+Then run the unit tests like this:
 
 .. code-block:: bash
 
     $ docker run -it --rm \
       --volume "$PWD":/usr/src/myapp --workdir /usr/src/myapp \
-      php:cli ./vendor/bin/phpunit tests/Unit
+      ww-assets-client-php ./vendor/bin/phpunit tests/Unit
 
 Integration tests
 =================
@@ -59,7 +69,7 @@ Once the configuration is finished, you run the integration tests like this:
 
     $ docker run -it --rm \
       --volume "$PWD":/usr/src/myapp --workdir /usr/src/myapp \
-      php:cli ./vendor/bin/phpunit tests/Integration
+      ww-assets-client-php ./vendor/bin/phpunit tests/Integration
 
 
 .. index::
