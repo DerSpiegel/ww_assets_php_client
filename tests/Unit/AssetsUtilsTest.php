@@ -31,6 +31,9 @@ EOT;
     }
 
 
+    /**
+     * @return array<string, array{string, string}>
+     */
     public static function elasticsearchEscapeProvider(): array
     {
         return [
@@ -85,6 +88,11 @@ EOT;
     }
 
 
+    /**
+     * @param array<string, mixed> $oldMetadata
+     * @param array<string, mixed> $newMetadata
+     * @param array<string, mixed> $expected
+     */
     #[DataProvider('cleanUpUnchangedMetadataFieldsProvider')]
     public function testCleanUpUnchangedMetadataFields(array $oldMetadata, array $newMetadata, array $expected): void
     {

@@ -14,6 +14,7 @@ class VersionResponse extends Response
         readonly ?AssetId $assetId = null,
         readonly ?int $versionNumber = null,
         #[MapFromJson] readonly string $permissionMask = '',
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $metadata = [],
         readonly ?Uri $originalUrl = null,
         readonly ?Uri $previewUrl = null,
@@ -22,6 +23,10 @@ class VersionResponse extends Response
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = parent::applyJsonMapping($json);

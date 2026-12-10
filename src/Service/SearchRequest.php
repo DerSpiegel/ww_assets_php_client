@@ -29,13 +29,17 @@ class SearchRequest extends Request
         readonly string $q = '',
         readonly int $start = self::START_DEFAULT,
         readonly int $num = self::NUM_DEFAULT,
+        /** @var string[] */
         readonly array $sort = [self::SORT_DEFAULT],
+        /** @var string[] */
         readonly array $metadataToReturn = [self::METADATA_TO_RETURN_DEFAULT],
+        /** @var string[] */
         readonly array $facets = [],
         readonly bool $appendRequestSecret = self::APPEND_REQUEST_SECRET_DEFAULT,
         readonly bool $returnHighlightedText = self::RETURN_HIGHLIGHTED_TEXT_DEFAULT,
         readonly bool $returnThumbnailHits = self::RETURN_THUMBNAIL_HITS_DEFAULT,
         readonly string $json = '',
+        /** @var string[] */
         readonly array $expand = [],
     ) {
         parent::__construct($assetsClient);
@@ -65,6 +69,9 @@ class SearchRequest extends Request
     }
 
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function toArray(): array
     {
         if (!empty($this->json)) {

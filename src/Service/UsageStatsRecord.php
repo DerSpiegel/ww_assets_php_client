@@ -19,8 +19,10 @@ class UsageStatsRecord extends Response
         #[MapFromJson] readonly string $assetId = '',
         #[MapFromJson] readonly string $assetPath = '',
         #[MapFromJson] readonly string $assetType = '',
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $changedMetadata = [],
         #[MapFromJson] readonly string $clientType = '',
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $details = [],
         #[MapFromJson] readonly string $id = '',
         #[MapFromJson(conversion: 'intToDateTime')] readonly ?DateTimeImmutable $logDate = null,
@@ -28,6 +30,7 @@ class UsageStatsRecord extends Response
         #[MapFromJson] readonly string $remoteHost = '',
         #[MapFromJson] readonly string $sourceAssetId = '',
         #[MapFromJson] readonly string $sourceAssetPath = '',
+        /** @var string[] */
         #[MapFromJson] readonly array $userGroups = [],
         #[MapFromJson] readonly string $userName = '',
         #[MapFromJson] readonly bool $versionCreatingAction = false

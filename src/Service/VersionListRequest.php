@@ -43,6 +43,9 @@ class VersionListRequest extends Request
     }
 
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function toArray(): array
     {
         return [

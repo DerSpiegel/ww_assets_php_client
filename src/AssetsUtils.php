@@ -23,6 +23,7 @@ class AssetsUtils
      * Parse JSON response string into array, throw exception on error response
      *
      * @see https://helpcenter.woodwing.com/hc/en-us/articles/360041851272-Assets-Server-REST-API-error-handling
+     * @return array<string, mixed>
      */
     public static function parseJsonResponse(string $jsonString): array
     {
@@ -36,6 +37,9 @@ class AssetsUtils
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function buildGetUrl(Uri $url, array $data = []): Uri
     {
         // Keep existing query string if present
@@ -51,6 +55,10 @@ class AssetsUtils
     }
 
 
+    /**
+     * @param array<string, mixed> $updateMetadata
+     * @param array<string, mixed> $currentMetadata
+     */
     public static function cleanUpUnchangedMetadataFields(array &$updateMetadata, array $currentMetadata): void
     {
         foreach ($updateMetadata as $key => $newValue) {
@@ -144,6 +152,7 @@ class AssetsUtils
     /**
      * Invalid file name characters in Assets Server
      * @see https://helpcenter.woodwing.com/hc/en-us/articles/360042269611-Invalid-file-name-characters-in-Assets-Server
+     * @return string[]
      */
     public static function getInvalidFilenameCharacters(): array
     {
@@ -161,6 +170,9 @@ class AssetsUtils
      * Get a Twig template for building an Assets query
      *
      * Call render($templateVariables) on the returned object to get the query string.
+     *
+     * @param string[] $allowedTags
+     * @param string[] $allowedFilters
      */
     public static function getQueryTemplate(
         string $templateString,

@@ -17,6 +17,10 @@ class VersionListResponse extends Response
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = parent::applyJsonMapping($json);

@@ -18,11 +18,13 @@ class AssetResponse extends Response
         readonly ?ResponseInterface $httpResponse = null,
         #[MapFromJson(conversion: 'stringToId')] readonly ?AssetId $id = null,
         #[MapFromJson] readonly string $permissions = '',
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $metadata = [],
         #[MapFromJson] readonly string $highlightedText = '',
         readonly ?Uri $originalUrl = null,
         readonly ?Uri $previewUrl = null,
         readonly ?Uri $thumbnailUrl = null,
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $relation = [],
         readonly ?AssetResponseCollection $thumbnailHits = null,
         #[MapFromJson] readonly string $originalStoragePath = '',
@@ -30,6 +32,10 @@ class AssetResponse extends Response
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = parent::applyJsonMapping($json);

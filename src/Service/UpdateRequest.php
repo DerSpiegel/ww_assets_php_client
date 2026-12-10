@@ -16,6 +16,10 @@ class UpdateRequest extends CreateRequestBase
     const bool KEEP_METADATA_DEFAULT = false;
 
 
+    /**
+     * @param array<string, mixed> $metadata
+     * @param string[] $metadataToReturn
+     */
     public function __construct(
         AssetsClient $assetsClient,
         readonly ?AssetId $id = null,

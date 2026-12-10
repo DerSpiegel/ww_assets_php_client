@@ -18,6 +18,7 @@ class SearchAssetRequest extends Request
     public function __construct(
         AssetsClient $assetsClient,
         readonly AssetId $assetId,
+        /** @var string[] */
         readonly array $metadataToReturn = []
     ) {
         parent::__construct($assetsClient);

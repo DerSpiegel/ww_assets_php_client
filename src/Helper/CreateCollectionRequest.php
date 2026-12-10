@@ -16,6 +16,7 @@ class CreateCollectionRequest extends Request
     public function __construct(
         AssetsClient $assetsClient,
         readonly string $assetPath,
+        /** @var array<string, mixed> */
         readonly array $metadata = []
     ) {
         parent::__construct($assetsClient);

@@ -10,6 +10,10 @@ use ReflectionNamedType;
 
 abstract class Response
 {
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $mapping = self::getJsonMapping();
@@ -93,6 +97,9 @@ abstract class Response
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     */
     public static function createFromJson(array $json, ?ResponseInterface $httpResponse = null): static
     {
         $args = static::applyJsonMapping($json);

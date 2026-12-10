@@ -40,6 +40,9 @@ class BrowseRequest extends Request
     }
 
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function toArray(): array
     {
         $params = [

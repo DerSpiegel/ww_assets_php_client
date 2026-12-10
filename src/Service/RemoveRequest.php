@@ -2,6 +2,7 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
+use DerSpiegel\WoodWingAssetsClient\AssetId;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -15,6 +16,7 @@ class RemoveRequest extends Request
     public function __construct(
         AssetsClient $assetsClient,
         readonly string $q = '',
+        /** @var array<AssetId|string> */
         readonly array $ids = [],
         readonly string $folderPath = '',
         readonly bool $async = false

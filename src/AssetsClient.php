@@ -47,9 +47,11 @@ class AssetsClient
     protected string $authCred = '';
     protected int $authMethod = self::AUTH_METHOD_BEARER_TOKEN;
     protected string $bearerToken = '';
+    /** @var array<int, array<string, mixed>> */
     protected array $cookies = [];
     protected string $csrfToken = '';
     protected string $httpUserAgent = '';
+    /** @var array<int, int> Login attempt count per Unix timestamp */
     private array $loginAttempts = [];
     protected int $requestTimeout = 60;
 
@@ -91,6 +93,9 @@ class AssetsClient
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function request(
         string $method,
         Uri $url,
@@ -176,6 +181,9 @@ class AssetsClient
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function serviceRequest(
         string $method,
         string $service,
@@ -230,6 +238,10 @@ class AssetsClient
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
     public function apiRequest(string $method, string $urlPath, array $data = []): array
     {
         $url = $this->config->url->withPath('/api/' . $urlPath);
@@ -274,6 +286,9 @@ class AssetsClient
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function privateApiRequest(string $method, string $urlPath, array $data = []): ResponseInterface
     {
         $url = $this->config->url->withPath('/private-api/' . $urlPath);
@@ -378,6 +393,10 @@ class AssetsClient
     }
 
 
+    /**
+     * @param array<string, mixed> $data
+     * @return list<array{name: string, contents: mixed}>
+     */
     private function dataToMultipart(array $data): array
     {
         $multipart = [];
@@ -439,6 +458,9 @@ class AssetsClient
     }
 
 
+    /**
+     * @param array<int, array<string, mixed>> $cookies Cookies as returned by CookieJar::toArray()
+     */
     public function setCsrfToken(string $csrfToken, array $cookies = []): void
     {
         $this->csrfToken = $csrfToken;
@@ -460,6 +482,9 @@ class AssetsClient
     }
 
 
+    /**
+     * @return array<int, array<string, mixed>> Cookies as returned by CookieJar::toArray()
+     */
     public function getCookies(): array
     {
         return $this->cookies;

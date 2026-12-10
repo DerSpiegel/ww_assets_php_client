@@ -8,6 +8,9 @@ use DerSpiegel\WoodWingAssetsClient\Request;
 
 class MetricsRequest extends Request
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(): array
     {
         $httpResponse = $this->assetsClient->serviceRequest('POST', 'system/metrics');
