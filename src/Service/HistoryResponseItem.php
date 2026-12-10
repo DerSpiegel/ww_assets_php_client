@@ -2,6 +2,7 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
+use DerSpiegel\WoodWingAssetsClient\AssetsUtils;
 use DerSpiegel\WoodWingAssetsClient\Response;
 
 
@@ -17,16 +18,20 @@ class HistoryResponseItem extends Response
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = [];
 
         if (isset($json['hit']) && is_array($json['hit'])) {
-            $result['hit'] = AssetResponse::createFromJson($json['hit']);
+            $result['hit'] = AssetResponse::createFromJson(AssetsUtils::toJsonObject($json['hit']));
         }
 
         if (isset($json['usageStatsRecord']) && is_array($json['usageStatsRecord'])) {
-            $result['usageStatsRecord'] = UsageStatsRecord::createFromJson($json['usageStatsRecord']);
+            $result['usageStatsRecord'] = UsageStatsRecord::createFromJson(AssetsUtils::toJsonObject($json['usageStatsRecord']));
         }
 
         return $result;

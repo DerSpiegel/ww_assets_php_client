@@ -18,32 +18,34 @@ class AssetResponse extends Response
         readonly ?ResponseInterface $httpResponse = null,
         #[MapFromJson(conversion: 'stringToId')] readonly ?AssetId $id = null,
         #[MapFromJson] readonly string $permissions = '',
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $metadata = [],
         #[MapFromJson] readonly string $highlightedText = '',
         readonly ?Uri $originalUrl = null,
         readonly ?Uri $previewUrl = null,
         readonly ?Uri $thumbnailUrl = null,
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $relation = [],
-        readonly ?AssetResponseList $thumbnailHits = null,
+        readonly ?AssetResponseCollection $thumbnailHits = null,
         #[MapFromJson] readonly string $originalStoragePath = '',
     ) {
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['thumbnailHits']) && is_array($json['thumbnailHits'])) {
-            $result['thumbnailHits'] = new AssetResponseList();
-
-            foreach ($json['thumbnailHits'] as $hitJson) {
-                $result['thumbnailHits']->addValue(AssetResponse::createFromJson($hitJson));
-            }
+            $result['thumbnailHits'] = new AssetResponseCollection(...AssetResponse::createListFromJson($json['thumbnailHits']));
         }
 
         foreach (['originalUrl', 'previewUrl', 'thumbnailUrl'] as $key) {
-            if (!empty($json[$key])) {
+            if (isset($json[$key]) && is_string($json[$key]) && $json[$key] !== '') {
                 $result[$key] = new Uri($json[$key]);
             }
         }

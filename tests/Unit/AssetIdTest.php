@@ -16,6 +16,9 @@ final class AssetIdTest extends TestCase
     }
 
 
+    /**
+     * @return array<string, array{string, bool}>
+     */
     public static function assetIdProvider(): array
     {
         return [

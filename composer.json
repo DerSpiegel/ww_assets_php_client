@@ -40,9 +40,12 @@
   },
   "require-dev": {
     "monolog/monolog": ">=3.2 <4.0",
+    "phpstan/phpstan": "^2.1",
+    "phpstan/phpstan-strict-rules": "^2.0",
     "phpunit/phpunit": "^13"
   },
   "scripts": {
-    "unit-tests": "vendor/bin/phpunit tests/Unit"
+    "unit-tests": "vendor/bin/phpunit tests/Unit",
+    "phpstan": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G"
   }
 }

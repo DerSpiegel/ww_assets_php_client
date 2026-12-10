@@ -22,7 +22,7 @@ class UpdateBulkRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $this->assertEmpty($assetResponse->metadata['headline'] ?? null);
 

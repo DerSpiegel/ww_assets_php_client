@@ -2,7 +2,6 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
-use BadFunctionCallException;
 use DerSpiegel\WoodWingAssetsClient\AssetId;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
@@ -17,17 +16,9 @@ class UndoCheckoutRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?AssetId $id = null
+        readonly AssetId $id
     ) {
         parent::__construct($assetsClient);
-    }
-
-
-    public function validate(): void
-    {
-        if ($this->id === null) {
-            throw new BadFunctionCallException(sprintf("%s: ID is empty in UndoCheckoutRequest", __METHOD__));
-        }
     }
 
 

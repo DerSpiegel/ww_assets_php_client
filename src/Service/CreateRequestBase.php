@@ -10,9 +10,11 @@ class CreateRequestBase extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        /** @var resource */
+        /** @var resource|null */
         readonly mixed $filedata = null,
+        /** @var array<string, mixed> */
         readonly array $metadata = [],
+        /** @var string[] */
         readonly array $metadataToReturn = ['all'],
         readonly bool $parseMetadataModification = false
     ) {
@@ -22,6 +24,9 @@ class CreateRequestBase extends Request
 
     /**
      * For some reason, Assets fails to empty the metadata field if the sent value is an empty array
+     *
+     * @param array<string, mixed> $metadata
+     * @return array<string, mixed>
      */
     public static function cleanMetadata(array $metadata): array
     {

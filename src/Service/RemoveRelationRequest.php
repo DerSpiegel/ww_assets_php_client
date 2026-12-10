@@ -15,7 +15,8 @@ class RemoveRelationRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly array $relationIds = []
+        /** @var string[] */
+        readonly array $relationIds
     ) {
         parent::__construct($assetsClient);
     }

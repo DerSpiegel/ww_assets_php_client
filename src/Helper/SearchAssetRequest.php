@@ -18,6 +18,7 @@ class SearchAssetRequest extends Request
     public function __construct(
         AssetsClient $assetsClient,
         readonly AssetId $assetId,
+        /** @var string[] */
         readonly array $metadataToReturn = []
     ) {
         parent::__construct($assetsClient);
@@ -43,6 +44,12 @@ class SearchAssetRequest extends Request
             );
         }
 
-        return $response->hits[0];
+        $assetResponse = $response->hits?->first();
+
+        if ($assetResponse === null) {
+            throw new AssetsException(sprintf('%s: Asset with ID <%s> not found', __METHOD__, $this->assetId->id), 404);
+        }
+
+        return $assetResponse;
     }
 }

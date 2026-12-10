@@ -15,7 +15,7 @@ class GetFolderRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $path = ''
+        readonly string $path
     ) {
         parent::__construct($assetsClient);
     }

@@ -1,5 +1,18 @@
 # Change Log
 
+## 13.0.0 - 2026-12-10
+
+Backward incompatible API change: Renamed all *List classes to *Collection (e. g., AssetResponseList to AssetResponseCollection).
+These classes no longer extend ArrayIterator. They are now immutable; add() and the ArrayIterator methods are gone.
+Pass all items to the constructor instead, and use toArray() instead of getArrayCopy(). New helper methods: isEmpty(), first().
+Nested foreach loops over the same collection now work correctly.
+
+Backward incompatible API change: Request parameters that are required by the Assets REST API are not nullable anymore.
+
+Fix HistoryRequest sending an empty "actions" parameter when given an empty AssetsActionCollection.
+
+Add static code analysis using PHPStan.
+
 ## 12.1.0 - 2026-12-09
 
 PHP 8.6 is now supported.

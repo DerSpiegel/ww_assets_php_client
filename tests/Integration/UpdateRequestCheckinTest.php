@@ -36,7 +36,7 @@ class UpdateRequestCheckinTest extends IntegrationFixture
         $assetResponse = $this->createAsset($basename, $descriptionOnCreate);
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $this->assertEquals(IntegrationUtils::getAssetsUsername(), $assetResponse->metadata['assetCreator'], 'Wrong assetCreator after create');
         $this->assertEquals($basename, $assetResponse->metadata['baseName'], 'Wrong baseName after create');
@@ -58,11 +58,11 @@ class UpdateRequestCheckinTest extends IntegrationFixture
         $descriptionAfterUpdate = 'Description from UPDATE';
 
         new UpdateRequest($this->assetsClient,
-            id: $assetResponse->id,
+            id: $assetId,
             metadata: ['description' => $descriptionAfterUpdate],
         )();
 
-        $assetResponse = new SearchAssetRequest($this->assetsClient, $assetResponse->id)();
+        $assetResponse = new SearchAssetRequest($this->assetsClient, $assetId)();
 
         $this->assertEquals(1, $assetResponse->metadata['versionNumber'], 'Wrong versionNumber after update');
         $this->assertEquals($descriptionAfterUpdate, $assetResponse->metadata['description'], 'Wrong description after update');
@@ -104,14 +104,20 @@ class UpdateRequestCheckinTest extends IntegrationFixture
 
     protected function updateAssetFile(AssetResponse $assetResponse, string $tmpFile, bool $keepMetadata): AssetResponse
     {
+        $assetId = $assetResponse->id;
+        $this->assertNotNull($assetId);
+
+        $fp = fopen($tmpFile, 'r');
+        $this->assertNotFalse($fp);
+
         new UpdateRequest($this->assetsClient,
-            id: $assetResponse->id,
-            filedata: fopen($tmpFile, 'r'),
+            id: $assetId,
+            filedata: $fp,
             keepMetadata: $keepMetadata
         )();
 
         return new SearchAssetRequest($this->assetsClient,
-            assetId: $assetResponse->id,
+            assetId: $assetId,
             metadataToReturn: ['description','versionNumber']
         )();
     }

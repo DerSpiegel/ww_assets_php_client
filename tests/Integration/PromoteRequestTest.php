@@ -23,11 +23,12 @@ class PromoteRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $tmpFilename = sprintf('/tmp/%s-v2.jpg', $basename);
         file_put_contents($tmpFilename, base64_decode(IntegrationUtils::getTinyJpegData()));
         $fp = fopen($tmpFilename, 'r');
+        $this->assertNotFalse($fp);
 
         new UpdateRequest($this->assetsClient,
             id: $assetId,

@@ -15,21 +15,21 @@ class HistoryResponse extends Response
     public function __construct(
         readonly ?ResponseInterface $httpResponse = null,
         #[MapFromJson] readonly int $totalHits = 0,
-        readonly ?HistoryResponseItemList $hits = null
+        readonly ?HistoryResponseItemCollection $hits = null
     ) {
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new HistoryResponseItemList();
-
-            foreach ($json['hits'] as $hitJson) {
-                $result['hits']->addValue(HistoryResponseItem::createFromJson($hitJson));
-            }
+            $result['hits'] = new HistoryResponseItemCollection(...HistoryResponseItem::createListFromJson($json['hits']));
         }
 
         return $result;

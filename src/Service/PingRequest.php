@@ -13,7 +13,7 @@ class PingRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $uid = '',
+        readonly string $uid,
     ) {
         parent::__construct($assetsClient);
     }
@@ -35,6 +35,9 @@ class PingRequest extends Request
     }
 
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function toArray(): array
     {
         return [

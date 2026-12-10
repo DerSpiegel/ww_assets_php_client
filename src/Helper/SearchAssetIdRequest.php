@@ -47,6 +47,12 @@ class SearchAssetIdRequest extends Request
             );
         }
 
-        return $response->hits[0]->id;
+        $assetId = $response->hits?->first()?->id;
+
+        if ($assetId === null) {
+            throw new AssetsException(sprintf('%s: No asset ID found for query <%s>', __METHOD__, $this->q), 404);
+        }
+
+        return $assetId;
     }
 }

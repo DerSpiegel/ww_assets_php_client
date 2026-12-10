@@ -16,7 +16,7 @@ class BrowseRequest extends Request
 
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $path = '',
+        readonly string $path,
         readonly string $fromRoot = '',
         readonly bool $includeFolders = self::INCLUDE_FOLDERS_DEFAULT,
     ) {
@@ -40,6 +40,9 @@ class BrowseRequest extends Request
     }
 
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function toArray(): array
     {
         $params = [
@@ -51,7 +54,8 @@ class BrowseRequest extends Request
         }
 
         if ($this->includeFolders !== self::INCLUDE_FOLDERS_DEFAULT) {
-            $params['includeFolders'] = ($this->includeFolders ? 'true' : 'false');
+            // No need for JSON; json_encode() is a workaround so that PHPStan does not complain
+            $params['includeFolders'] = json_encode($this->includeFolders);
         }
 
         return $params;

@@ -40,6 +40,7 @@ final class ResponseMapFromJsonTest extends TestCase
 
         $response = AssetResponse::createFromJson($json);
 
+        $this->assertNotNull($response->id);
         $this->assertEquals('DHWrgjWCqg0ByPIdY5yM0G', $response->id->id);
     }
 

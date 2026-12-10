@@ -2,7 +2,10 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
+use BadFunctionCallException;
+use InvalidArgumentException;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
+use DerSpiegel\WoodWingAssetsClient\AssetsUtils;
 use DerSpiegel\WoodWingAssetsClient\RelationType;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -26,25 +29,59 @@ class SearchRequest extends Request
 
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $q = '',
+        readonly ?string $q = null,
         readonly int $start = self::START_DEFAULT,
         readonly int $num = self::NUM_DEFAULT,
+        /** @var string[] */
         readonly array $sort = [self::SORT_DEFAULT],
+        /** @var string[] */
         readonly array $metadataToReturn = [self::METADATA_TO_RETURN_DEFAULT],
+        /** @var string[] */
         readonly array $facets = [],
         readonly bool $appendRequestSecret = self::APPEND_REQUEST_SECRET_DEFAULT,
         readonly bool $returnHighlightedText = self::RETURN_HIGHLIGHTED_TEXT_DEFAULT,
         readonly bool $returnThumbnailHits = self::RETURN_THUMBNAIL_HITS_DEFAULT,
-        readonly string $json = '',
+        readonly ?string $json = null,
+        /** @var string[] */
         readonly array $expand = [],
     ) {
         parent::__construct($assetsClient);
     }
 
 
+    public function validate(): void
+    {
+        if ($this->q !== null) {
+            if ($this->json !== null) {
+                throw new BadFunctionCallException(
+                    sprintf("%s: Exactly one of q / json must be given", __METHOD__)
+                );
+            }
+        } elseif ($this->json !== null) {
+            if (trim($this->json) === '') {
+                throw new BadFunctionCallException(
+                    sprintf("%s: json must not be empty", __METHOD__)
+                );
+            }
+
+            if (!json_validate($this->json)) {
+                throw new BadFunctionCallException(
+                    sprintf("%s: json is invalid", __METHOD__)
+                );
+            }
+        } else {
+            throw new BadFunctionCallException(
+                sprintf("%s: Exactly one of q / json must be given", __METHOD__)
+            );
+        }
+    }
+
+
     public function __invoke(): SearchResponse
     {
-        $isRawJsonRequest = !empty($this->json);
+        $this->validate();
+
+        $isRawJsonRequest = ($this->json !== null);
 
         $httpResponse = $this->assetsClient->serviceRequest(
             'POST',
@@ -65,10 +102,19 @@ class SearchRequest extends Request
     }
 
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function toArray(): array
     {
         if (!empty($this->json)) {
-            return json_decode($this->json, true, 512, JSON_THROW_ON_ERROR);
+            $json = json_decode($this->json, true, 512, JSON_THROW_ON_ERROR);
+
+            if (!is_array($json)) {
+                throw new InvalidArgumentException(sprintf('%s: Raw JSON request must be a JSON object', __METHOD__));
+            }
+
+            return AssetsUtils::toJsonObject($json);
         }
 
         $params = [

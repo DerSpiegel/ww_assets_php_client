@@ -19,14 +19,17 @@ final class CreateFolderRequestTest extends IntegrationFixture
 
         $this->assertEquals($folderPath, $folderResponse->path);
 
+        $folderId = $folderResponse->id;
+        $this->assertNotNull($folderId);
+
         new UpdateFolderRequest($this->assetsClient,
-            id: $folderResponse->id,
+            id: $folderId,
             path: $folderPath,
             metadata: ['description' => 'Test subfolder']
         )();
 
         new RemoveFolderRequest($this->assetsClient,
-            id: $folderResponse->id,
+            id: $folderId,
             path: $folderPath
         )();
     }

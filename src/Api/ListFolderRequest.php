@@ -47,7 +47,7 @@ class ListFolderRequest extends Request
             sprintf(
                 'Folder <%s> listing returned %d of %d subfolders',
                 $this->id,
-                count($result->folders),
+                count($result->folders ?? []),
                 $result->total,
             ),
             [

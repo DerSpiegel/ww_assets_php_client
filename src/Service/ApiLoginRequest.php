@@ -13,8 +13,8 @@ class ApiLoginRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $username = '',
-        readonly string $password = '',
+        readonly string $username,
+        readonly string $password,
         readonly string $clientId = ''
     ) {
         parent::__construct($assetsClient);

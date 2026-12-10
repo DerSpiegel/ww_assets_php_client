@@ -24,7 +24,7 @@ class AddToContainerRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $collectionResponse = new CreateCollectionRequest(
             $this->assetsClient,
@@ -32,6 +32,7 @@ class AddToContainerRequestTest extends IntegrationFixture
         )();
 
         $collectionId = $collectionResponse->id;
+        $this->assertNotNull($collectionId);
 
         new AddToContainerRequest(
             $this->assetsClient,

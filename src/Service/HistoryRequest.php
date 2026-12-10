@@ -3,7 +3,7 @@
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
 use DerSpiegel\WoodWingAssetsClient\AssetId;
-use DerSpiegel\WoodWingAssetsClient\AssetsActionList;
+use DerSpiegel\WoodWingAssetsClient\AssetsActionCollection;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -17,8 +17,8 @@ class HistoryRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?AssetId $id = null,
-        readonly ?AssetsActionList $actions = null,
+        readonly AssetId $id,
+        readonly ?AssetsActionCollection $actions = null,
         readonly HistoryDetailLevel $detailLevel = HistoryDetailLevel::CustomActions,
         readonly int $start = 0,
         readonly ?int $num = null
@@ -39,14 +39,14 @@ class HistoryRequest extends Request
             $data['num'] = $this->num;
         }
 
-        if (($this->detailLevel === HistoryDetailLevel::CustomActions) && (!empty($this->actions))) {
+        if (($this->detailLevel === HistoryDetailLevel::CustomActions) && ($this->actions !== null) && (!$this->actions->isEmpty())) {
             $data['actions'] = implode(
                 ',',
                 array_map(
                     function ($value) {
                         return $value->value;
                     },
-                    $this->actions->getArrayCopy()
+                    $this->actions->toArray()
                 )
             );
         }

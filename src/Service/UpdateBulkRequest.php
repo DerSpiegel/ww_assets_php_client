@@ -12,9 +12,12 @@ use DerSpiegel\WoodWingAssetsClient\AssetsClient;
  */
 class UpdateBulkRequest extends CreateRequestBase
 {
+    /**
+     * @param array<string, mixed> $metadata
+     */
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $q = '',
+        readonly string $q,
         array $metadata = [],
         readonly bool $async = false,
         bool $parseMetadataModification = false

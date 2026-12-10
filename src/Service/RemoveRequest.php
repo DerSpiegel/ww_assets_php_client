@@ -2,6 +2,8 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
+use BadFunctionCallException;
+use DerSpiegel\WoodWingAssetsClient\AssetId;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -14,40 +16,83 @@ class RemoveRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $q = '',
-        readonly array $ids = [],
-        readonly string $folderPath = '',
+        readonly ?string $q = null,
+        /** @var array<AssetId|string> */
+        readonly ?array $ids = null,
+        readonly ?string $folderPath = null,
         readonly bool $async = false
     ) {
         parent::__construct($assetsClient);
     }
 
 
+    public function validate(): void
+    {
+        if ($this->q !== null) {
+            if (($this->ids !== null) || ($this->folderPath !== null)) {
+                throw new BadFunctionCallException(
+                    sprintf("%s: Exactly one of q / ids / folderPath must be given", __METHOD__)
+                );
+            }
+
+            if (trim($this->q) === '') {
+                throw new BadFunctionCallException(
+                    sprintf("%s: q must not be empty", __METHOD__)
+                );
+            }
+        } elseif ($this->folderPath !== null) {
+            if (($this->ids !== null)) {
+                throw new BadFunctionCallException(
+                    sprintf("%s: Exactly one of q / ids / folderPath must be given", __METHOD__)
+                );
+            }
+
+            if (trim($this->folderPath) === '') {
+                throw new BadFunctionCallException(
+                    sprintf("%s: folderPath must not be empty", __METHOD__)
+                );
+            }
+        } elseif ($this->ids !== null) {
+            if (count($this->ids) === 0) {
+                throw new BadFunctionCallException(
+                    sprintf("%s: ids must not be empty", __METHOD__)
+                );
+            }
+        } else {
+            throw new BadFunctionCallException(
+                sprintf("%s: Exactly one of q / ids / folderPath must be given", __METHOD__)
+            );
+        }
+    }
+
+
     public function __invoke(): ProcessResponse
     {
-        // filter the array, so the actual folder gets remove, not only its contents ?!
+        // Filtering removes "falsy" values
+        $params = array_filter(
+            [
+                'q' => $this->q ?? false,
+                'ids' => is_array($this->ids) ? implode(',', $this->ids) : false,
+                'folderPath' => $this->folderPath ?? false,
+                'async' => $this->async ? 'true' : 'false',
+            ]
+        );
+
         $httpResponse = $this->assetsClient->serviceRequest(
             'POST',
             'remove',
-            array_filter(
-                [
-                    'q' => $this->q,
-                    'ids' => implode(',', $this->ids),
-                    'folderPath' => $this->folderPath,
-                    'async' => $this->async ? 'true' : 'false',
-                ]
-            )
+            $params
         );
 
         $this->logger->info(
             'Assets/Folders removed',
-            [
-                'method' => __METHOD__,
-                'q' => $this->q,
-                'ids' => $this->ids,
-                'folderPath' => $this->folderPath,
-                'response' => $httpResponse
-            ]
+            array_merge(
+                [
+                    'method' => __METHOD__,
+                    'response' => $httpResponse
+                ],
+                $params
+            )
         );
 
         return ProcessResponse::createFromHttpResponse($httpResponse);

@@ -20,7 +20,7 @@ class RemoveByIdRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $response = new RemoveByIdRequest($this->assetsClient, assetId: $assetId)();
 

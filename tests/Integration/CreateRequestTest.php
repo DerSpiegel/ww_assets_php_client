@@ -21,7 +21,7 @@ class CreateRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $assetMetadata = $assetResponse->metadata;
 

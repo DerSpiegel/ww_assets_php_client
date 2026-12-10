@@ -45,7 +45,7 @@ class RemoveFromContainerRequest extends Request
 
         $relationId = $searchResponse->hits[0]->relation['relationId'] ?? '';
 
-        if ($relationId === '') {
+        if (!is_string($relationId) || $relationId === '') {
             throw new AssetsException(sprintf('%s: Relation ID not found in search response', __METHOD__));
         }
 

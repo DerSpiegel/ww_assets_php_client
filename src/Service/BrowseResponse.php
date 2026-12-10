@@ -13,11 +13,16 @@ class BrowseResponse extends Response
 {
     public function __construct(
         readonly ?ResponseInterface $httpResponse = null,
+        /** @var list<array<string, mixed>> */
         readonly array $items = []
     ) {
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = ['items' => []];

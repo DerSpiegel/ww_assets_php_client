@@ -5,18 +5,29 @@ namespace DerSpiegel\WoodWingAssetsClient;
 use DateTimeImmutable;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionClass;
+use ReflectionNamedType;
 
 
 abstract class Response
 {
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $mapping = self::getJsonMapping();
         $result = [];
 
         foreach ($mapping as $mapFromJson) {
+            // Always set by getJsonMapping(), only null when PHP instantiates the attribute itself
+            if ($mapFromJson->parameter === null) {
+                continue;
+            }
+
             $parameterName = $mapFromJson->parameter->getName();
-            $parameterType = $mapFromJson->parameter->getType()->getName();
+            $reflectionType = $mapFromJson->parameter->getType();
+            $parameterType = ($reflectionType instanceof ReflectionNamedType) ? $reflectionType->getName() : '';
             $nameInJson = $mapFromJson->name;
 
             if (!isset($json[$nameInJson])) {
@@ -27,15 +38,24 @@ abstract class Response
 
             if (!empty($mapFromJson->conversion)) {
                 if ($mapFromJson->conversion === MapFromJson::INT_TO_DATETIME) {
+                    if (!is_numeric($value)) {
+                        continue;
+                    }
+
                     // Assets represents DateTime as Unix timestamp in milliseconds: 1675181108436
                     // Convert to 1675181108.436 and then to a DateTimeImmutable
+                    $milliseconds = intval($value);
                     $value = DateTimeImmutable::createFromFormat(
                         'U.v',
-                        sprintf('%d.%03d', $value / 1000, $value % 1000)
+                        sprintf('%d.%03d', intdiv($milliseconds, 1000), $milliseconds % 1000)
                     );
                 } elseif ($mapFromJson->conversion === MapFromJson::STRING_TO_ACTION) {
-                    $value = AssetsAction::tryFrom($value) ?? AssetsAction::Other;
+                    $value = (is_string($value) ? AssetsAction::tryFrom($value) : null) ?? AssetsAction::Other;
                 } elseif ($mapFromJson->conversion === MapFromJson::STRING_TO_ID) {
+                    if (!is_string($value)) {
+                        continue;
+                    }
+
                     $value = new AssetId($value);
                 }
             }
@@ -51,9 +71,17 @@ abstract class Response
             } elseif ($parameterType === 'bool') {
                 $value = boolval($value);
             } elseif ($parameterType === 'int') {
+                if (!is_scalar($value)) {
+                    continue;
+                }
+
                 $value = intval($value);
             } elseif ($parameterType === 'string') {
-                $value = trim($value);
+                if (!is_scalar($value)) {
+                    continue;
+                }
+
+                $value = trim(strval($value));
             }
 
             $result[$parameterName] = $value;
@@ -76,12 +104,26 @@ abstract class Response
     {
         $mapping = [];
 
-        $reflection = new ReflectionClass(static::class);
+        $constructor = new ReflectionClass(static::class)->getConstructor();
 
-        foreach ($reflection->getConstructor()->getParameters() as $parameter) {
+        if ($constructor === null) {
+            return $mapping;
+        }
+
+        foreach ($constructor->getParameters() as $parameter) {
             foreach ($parameter->getAttributes(MapFromJson::class) as $attribute) {
-                $name = $attribute->getArguments()['name'] ?? $parameter->getName();
-                $conversion = $attribute->getArguments()['conversion'] ?? null;
+                $arguments = $attribute->getArguments();
+                $name = $arguments['name'] ?? $parameter->getName();
+                $conversion = $arguments['conversion'] ?? null;
+
+                if (!is_string($name)) {
+                    throw new \LogicException(sprintf('%s: MapFromJson name for parameter "%s" must be a string', static::class, $parameter->getName()));
+                }
+
+                if ($conversion !== null && !is_string($conversion)) {
+                    throw new \LogicException(sprintf('%s: MapFromJson conversion for parameter "%s" must be a string', static::class, $parameter->getName()));
+                }
+
                 $mapping[] = new MapFromJson($name, $parameter, $conversion);
                 break;
             }
@@ -91,6 +133,9 @@ abstract class Response
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     */
     public static function createFromJson(array $json, ?ResponseInterface $httpResponse = null): static
     {
         $args = static::applyJsonMapping($json);
@@ -100,6 +145,29 @@ abstract class Response
         }
 
         return new ReflectionClass(static::class)->newInstanceArgs($args);
+    }
+
+
+    /**
+     * Create a list of responses from a decoded JSON array of objects; non-object items are skipped
+     *
+     * @return list<static>
+     */
+    public static function createListFromJson(mixed $json): array
+    {
+        if (!is_array($json)) {
+            return [];
+        }
+
+        $list = [];
+
+        foreach ($json as $item) {
+            if (is_array($item)) {
+                $list[] = static::createFromJson(AssetsUtils::toJsonObject($item));
+            }
+        }
+
+        return $list;
     }
 
 

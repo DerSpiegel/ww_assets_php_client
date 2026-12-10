@@ -22,7 +22,7 @@ class CheckoutRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $response = new CheckoutRequest($this->assetsClient, id: $assetId)();
 

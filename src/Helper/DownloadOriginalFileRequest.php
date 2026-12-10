@@ -38,10 +38,14 @@ class DownloadOriginalFileRequest extends Request
 
     public function __invoke(): void
     {
+        $this->validate();
+
         if ($this->assetResponse !== null) {
             $assetResponse = $this->assetResponse;
-        } else {
+        } elseif ($this->assetId !== null) {
             $assetResponse = new SearchAssetRequest($this->assetsClient, assetId: $this->assetId)();
+        } else {
+            throw new BadFunctionCallException(sprintf("%s: assetId is empty", __METHOD__));
         }
 
         if ($assetResponse->originalUrl === null) {

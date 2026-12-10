@@ -31,6 +31,7 @@ class DownloadOriginalFileRequestTest extends IntegrationFixture
         $this->assertTrue(file_exists($targetPath));
         $this->assertGreaterThan(0, filesize($targetPath));
 
+        $this->assertNotNull($assetResponse->id);
         new RemoveByIdRequest($this->assetsClient, assetId: $assetResponse->id)();
     }
 }

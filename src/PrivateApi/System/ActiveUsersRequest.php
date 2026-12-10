@@ -8,6 +8,9 @@ use DerSpiegel\WoodWingAssetsClient\Request;
 
 class ActiveUsersRequest extends Request
 {
+    /**
+     * @return array<string, mixed>
+     */
     public function __invoke(): array
     {
         $httpResponse = $this->assetsClient->privateApiRequest('GET', 'system/active-users');

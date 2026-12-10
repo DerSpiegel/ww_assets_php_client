@@ -23,19 +23,43 @@ class AssetsUtils
      * Parse JSON response string into array, throw exception on error response
      *
      * @see https://helpcenter.woodwing.com/hc/en-us/articles/360041851272-Assets-Server-REST-API-error-handling
+     * @return array<string, mixed>
      */
     public static function parseJsonResponse(string $jsonString): array
     {
         $json = json_decode($jsonString, true, 512, JSON_THROW_ON_ERROR);
 
-        if (isset($json['errorcode']) && isset($json['message'])) {
-            throw AssetsException::createFromCode($json['message'], intval($json['errorcode']));
+        if (!is_array($json)) {
+            throw new AssetsException(sprintf('%s: JSON response is not an object', __METHOD__));
         }
 
-        return $json;
+        if (isset($json['errorcode'], $json['message']) && is_scalar($json['message']) && is_scalar($json['errorcode'])) {
+            throw AssetsException::createFromCode(strval($json['message']), intval($json['errorcode']));
+        }
+
+        return self::toJsonObject($json);
     }
 
 
+    /**
+     * Narrow a decoded JSON value to a JSON object (string-keyed array), or an empty array if it is not an array
+     *
+     * @return array<string, mixed>
+     */
+    public static function toJsonObject(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        /** @var array<string, mixed> $value */
+        return $value;
+    }
+
+
+    /**
+     * @param array<string, mixed> $data
+     */
     public static function buildGetUrl(Uri $url, array $data = []): Uri
     {
         // Keep existing query string if present
@@ -51,12 +75,18 @@ class AssetsUtils
     }
 
 
+    /**
+     * @param array<string, mixed> $updateMetadata
+     * @param array<string, mixed> $currentMetadata
+     */
     public static function cleanUpUnchangedMetadataFields(array &$updateMetadata, array $currentMetadata): void
     {
         foreach ($updateMetadata as $key => $newValue) {
-            if (isset($currentMetadata[$key]['value'])) {
+            $currentField = $currentMetadata[$key] ?? null;
+
+            if (is_array($currentField) && isset($currentField['value'])) {
                 // case of dates, sizes, and any formatted metadata fields
-                $oldValue = $currentMetadata[$key]['value'];
+                $oldValue = $currentField['value'];
             } elseif (isset($currentMetadata[$key])) {
                 // all other cases
                 $oldValue = $currentMetadata[$key];
@@ -70,29 +100,47 @@ class AssetsUtils
             if ($isArray) {
                 // Special handling for arrays of values: We don't care about the order of values
 
-                if (!is_array($oldValue)) {
-                    $oldValue = (strlen((string)$oldValue) === 0) ? [] : [$oldValue];
-                } else {
-                    $oldValue = array_unique($oldValue);
-                }
+                $oldValues = self::metadataValueToStringList($oldValue);
+                $newValues = self::metadataValueToStringList($newValue);
 
-                if (!is_array($newValue)) {
-                    $newValue = (strlen($newValue) === 0) ? [] : [$newValue];
-                } else {
-                    $newValue = array_unique($newValue);
-                }
-
-                if ((count($oldValue) === count($newValue)) && empty(array_diff($oldValue, $newValue))) {
+                if ((count($oldValues) === count($newValues)) && empty(array_diff($oldValues, $newValues))) {
                     unset($updateMetadata[$key]);
                 }
             } else {
                 // String representations should be good to compare (?)
 
-                if ((string)$oldValue === (string)$newValue) {
+                if (self::metadataValueToString($oldValue) === self::metadataValueToString($newValue)) {
                     unset($updateMetadata[$key]);
                 }
             }
         }
+    }
+
+
+    /**
+     * Unique string representations of a metadata value; an empty scalar value results in an empty list
+     *
+     * @return string[]
+     */
+    private static function metadataValueToStringList(mixed $value): array
+    {
+        if (is_array($value)) {
+            return array_unique(array_map(self::metadataValueToString(...), $value));
+        }
+
+        $string = self::metadataValueToString($value);
+
+        return ($string === '') ? [] : [$string];
+    }
+
+
+    private static function metadataValueToString(mixed $value): string
+    {
+        if (is_scalar($value) || $value === null || $value instanceof \Stringable) {
+            return (string)$value;
+        }
+
+        return json_encode($value, JSON_THROW_ON_ERROR);
     }
 
 
@@ -104,11 +152,13 @@ class AssetsUtils
      */
     public static function escapeForElasticsearch(string $queryTerm): string
     {
-        static $keys = array();
-        static $values = array();
+        /** @var list<string> $keys */
+        static $keys = [];
+        /** @var list<string> $values */
+        static $values = [];
 
         if (empty($keys)) {
-            $replacements = array(
+            $replacements = [
                 ">" => "", // cannot be safely encoded
                 "<" => "", // cannot be safely encoded
                 "\\" => "\\\\", // must be done first to not double encode later backslashes!
@@ -131,7 +181,7 @@ class AssetsUtils
                 "?" => "\\?",
                 ":" => "\\:",
                 "/" => "\\/",
-            );
+            ];
 
             $keys = array_keys($replacements);
             $values = array_values($replacements);
@@ -144,6 +194,7 @@ class AssetsUtils
     /**
      * Invalid file name characters in Assets Server
      * @see https://helpcenter.woodwing.com/hc/en-us/articles/360042269611-Invalid-file-name-characters-in-Assets-Server
+     * @return string[]
      */
     public static function getInvalidFilenameCharacters(): array
     {
@@ -161,6 +212,9 @@ class AssetsUtils
      * Get a Twig template for building an Assets query
      *
      * Call render($templateVariables) on the returned object to get the query string.
+     *
+     * @param string[] $allowedTags
+     * @param string[] $allowedFilters
      */
     public static function getQueryTemplate(
         string $templateString,
@@ -189,7 +243,8 @@ class AssetsUtils
         // Add Elasticsearch escape filter, and make it the default
 
         $escaper = $twig->getRuntime(EscaperRuntime::class);
-        $escaper->setEscaper('query', function ($string, $charset) {
+        // Twig passes non-string values (e.g. null) through to custom escapers, despite its PHPDoc saying string
+        $escaper->setEscaper('query', function (?string $string, string $charset): string {
             return AssetsUtils::escapeForElasticsearch($string ?? '');
         });
 

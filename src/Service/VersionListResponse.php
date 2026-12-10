@@ -11,12 +11,16 @@ class VersionListResponse extends Response
 {
     public function __construct(
         readonly ?ResponseInterface $httpResponse = null,
-        readonly ?VersionResponseList $hits = null,
+        readonly ?VersionResponseCollection $hits = null,
         #[MapFromJson] readonly int $totalHits = 0,
     ) {
     }
 
 
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
     protected static function applyJsonMapping(array $json): array
     {
         $result = parent::applyJsonMapping($json);
@@ -26,16 +30,15 @@ class VersionListResponse extends Response
         }
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new VersionResponseList();
-
-            foreach ($json['hits'] as $hitJson) {
-                // Strange format: Older versions are wrapped in a "hit" object, the latest is not
-                if (isset($hitJson['hit'])) {
-                    $hitJson = $hitJson['hit'];
-                }
-
-                $result['hits']->addValue(VersionResponse::createFromJson($hitJson));
-            }
+            $result['hits'] = new VersionResponseCollection(
+                ...VersionResponse::createListFromJson(
+                    array_map(
+                        // Strange format: Older versions are wrapped in a "hit" object, the latest is not
+                        fn(mixed $hitJson) => is_array($hitJson) ? ($hitJson['hit'] ?? $hitJson) : $hitJson,
+                        $json['hits']
+                    )
+                )
+            );
         }
 
         return $result;

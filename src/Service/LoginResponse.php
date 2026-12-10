@@ -16,6 +16,7 @@ class LoginResponse extends Response
         #[MapFromJson] readonly bool $loginSuccess = false,
         #[MapFromJson] readonly string $loginFaultMessage = '',
         #[MapFromJson] readonly string $serverVersion = '',
+        /** @var array<string, mixed> */
         #[MapFromJson] readonly array $userProfile = [],
         #[MapFromJson] readonly string $csrfToken = ''
     ) {

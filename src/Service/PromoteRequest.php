@@ -17,8 +17,8 @@ class PromoteRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?AssetId $id = null,
-        readonly int $version = 0
+        readonly AssetId $id,
+        readonly int $version
     ) {
         parent::__construct($assetsClient);
     }
@@ -26,10 +26,6 @@ class PromoteRequest extends Request
 
     public function validate(): void
     {
-        if ($this->id === null) {
-            throw new BadFunctionCallException(sprintf("%s: ID is empty in PromoteRequest", __METHOD__));
-        }
-
         if ($this->version < 1) {
             throw new BadFunctionCallException(sprintf("%s: Version is empty in PromoteRequest", __METHOD__));
         }

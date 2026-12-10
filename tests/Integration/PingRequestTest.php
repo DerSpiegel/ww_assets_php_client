@@ -10,8 +10,9 @@ final class PingRequestTest extends IntegrationFixture
 {
     public function test(): void
     {
-        $response = new PingRequest($this->assetsClient, uid: uniqid(true))();
+        $response = new PingRequest($this->assetsClient, uid: uniqid('', true))();
 
+        $this->assertNotNull($response->httpResponse);
         $this->assertEquals(200, $response->httpResponse->getStatusCode());
         $this->assertEquals(true, $this->assetsClient->health->serviceIsAvailable());
     }

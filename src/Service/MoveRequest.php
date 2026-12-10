@@ -27,8 +27,8 @@ class MoveRequest extends Request
 
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $source = '',
-        readonly string $target = '',
+        readonly string $source,
+        readonly string $target,
         readonly string $folderReplacePolicy = self::FOLDER_REPLACE_POLICY_AUTO_RENAME,
         readonly string $fileReplacePolicy = self::FILE_REPLACE_POLICY_AUTO_RENAME,
         readonly string $filterQuery = '',
