@@ -13,8 +13,8 @@ class LoginRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $username = '',
-        readonly string $password = '',
+        readonly string $username,
+        readonly string $password,
         readonly string $clientType = '',
         readonly bool $returnProfile = false
     ) {

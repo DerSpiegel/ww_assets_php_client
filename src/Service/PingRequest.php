@@ -13,7 +13,7 @@ class PingRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $uid = '',
+        readonly string $uid,
     ) {
         parent::__construct($assetsClient);
     }

@@ -10,6 +10,8 @@ use DerSpiegel\WoodWingAssetsClient\Request;
  * Copy asset
  *
  * @see https://helpcenter.woodwing.com/hc/en-us/articles/360042268731-Assets-Server-REST-API-copy
+ *
+ * TODO: Support folderReplacePolicy, filterQuery, flattenFolders, async parameters
  */
 class CopyRequest extends Request
 {
@@ -23,8 +25,8 @@ class CopyRequest extends Request
 
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $source = '',
-        readonly string $target = '',
+        readonly string $source,
+        readonly string $target,
         readonly string $fileReplacePolicy = self::FILE_REPLACE_POLICY_AUTO_RENAME
     ) {
         parent::__construct($assetsClient);

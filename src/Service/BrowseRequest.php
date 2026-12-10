@@ -16,7 +16,7 @@ class BrowseRequest extends Request
 
     public function __construct(
         AssetsClient $assetsClient,
-        readonly string $path = '',
+        readonly string $path,
         readonly string $fromRoot = '',
         readonly bool $includeFolders = self::INCLUDE_FOLDERS_DEFAULT,
     ) {

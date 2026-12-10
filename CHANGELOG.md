@@ -5,9 +5,7 @@ These classes no longer extend ArrayIterator. They are now immutable; add() and 
 Pass all items to the constructor instead, and use toArray() instead of getArrayCopy(). New helper methods: isEmpty(), first().
 Nested foreach loops over the same collection now work correctly.
 
-Backward incompatible API change: The asset IDs of CheckoutRequest, CreateRelationRequest, HistoryRequest, PromoteRequest,
-UndoCheckoutRequest, UpdateRequest and VersionListRequest (and the relationType of CreateRelationRequest) are now required
-and no longer nullable. Leaving them out used to fail when the request was sent; now it fails when the request is created.
+Backward incompatible API change: Request parameters that are required by the Assets REST API are not nullable anymore.
 
 Fix HistoryRequest sending an empty "actions" parameter when given an empty AssetsActionCollection.
 

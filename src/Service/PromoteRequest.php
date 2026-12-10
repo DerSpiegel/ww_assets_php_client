@@ -18,7 +18,7 @@ class PromoteRequest extends Request
     public function __construct(
         AssetsClient $assetsClient,
         readonly AssetId $id,
-        readonly int $version = 0
+        readonly int $version
     ) {
         parent::__construct($assetsClient);
     }
