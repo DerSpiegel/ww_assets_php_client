@@ -3,7 +3,9 @@
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
 use BadFunctionCallException;
+use InvalidArgumentException;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
+use DerSpiegel\WoodWingAssetsClient\AssetsUtils;
 use DerSpiegel\WoodWingAssetsClient\RelationType;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -106,7 +108,13 @@ class SearchRequest extends Request
     protected function toArray(): array
     {
         if (!empty($this->json)) {
-            return json_decode($this->json, true, 512, JSON_THROW_ON_ERROR);
+            $json = json_decode($this->json, true, 512, JSON_THROW_ON_ERROR);
+
+            if (!is_array($json)) {
+                throw new InvalidArgumentException(sprintf('%s: Raw JSON request must be a JSON object', __METHOD__));
+            }
+
+            return AssetsUtils::toJsonObject($json);
         }
 
         $params = [

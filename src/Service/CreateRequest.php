@@ -13,6 +13,7 @@ use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 class CreateRequest extends CreateRequestBase
 {
     /**
+     * @param resource|null $filedata
      * @param array<string, mixed> $metadata
      * @param string[] $metadataToReturn
      */

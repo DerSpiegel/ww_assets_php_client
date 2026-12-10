@@ -17,6 +17,7 @@ class UpdateRequest extends CreateRequestBase
 
 
     /**
+     * @param resource|null $filedata
      * @param array<string, mixed> $metadata
      * @param string[] $metadataToReturn
      */

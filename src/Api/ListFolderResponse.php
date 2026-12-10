@@ -30,9 +30,7 @@ class ListFolderResponse extends Response
         }
 
         if (isset($json['folders']) && is_array($json['folders'])) {
-            $result['folders'] = new FolderResponseCollection(
-                ...array_map(FolderResponse::createFromJson(...), array_values($json['folders']))
-            );
+            $result['folders'] = new FolderResponseCollection(...FolderResponse::createListFromJson($json['folders']));
         }
 
         return $result;

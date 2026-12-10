@@ -31,10 +31,12 @@ class VersionListResponse extends Response
 
         if (isset($json['hits']) && is_array($json['hits'])) {
             $result['hits'] = new VersionResponseCollection(
-                ...array_map(
-                    // Strange format: Older versions are wrapped in a "hit" object, the latest is not
-                    fn(array $hitJson) => VersionResponse::createFromJson($hitJson['hit'] ?? $hitJson),
-                    array_values($json['hits'])
+                ...VersionResponse::createListFromJson(
+                    array_map(
+                        // Strange format: Older versions are wrapped in a "hit" object, the latest is not
+                        fn(mixed $hitJson) => is_array($hitJson) ? ($hitJson['hit'] ?? $hitJson) : $hitJson,
+                        $json['hits']
+                    )
                 )
             );
         }

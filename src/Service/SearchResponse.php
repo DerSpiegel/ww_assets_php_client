@@ -37,9 +37,7 @@ class SearchResponse extends Response
         }
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new AssetResponseCollection(
-                ...array_map(AssetResponse::createFromJson(...), array_values($json['hits']))
-            );
+            $result['hits'] = new AssetResponseCollection(...AssetResponse::createListFromJson($json['hits']));
         }
 
         return $result;

@@ -10,7 +10,7 @@ class CreateRequestBase extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        /** @var resource */
+        /** @var resource|null */
         readonly mixed $filedata = null,
         /** @var array<string, mixed> */
         readonly array $metadata = [],

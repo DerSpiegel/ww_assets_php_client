@@ -38,15 +38,24 @@ abstract class Response
 
             if (!empty($mapFromJson->conversion)) {
                 if ($mapFromJson->conversion === MapFromJson::INT_TO_DATETIME) {
+                    if (!is_numeric($value)) {
+                        continue;
+                    }
+
                     // Assets represents DateTime as Unix timestamp in milliseconds: 1675181108436
                     // Convert to 1675181108.436 and then to a DateTimeImmutable
+                    $milliseconds = intval($value);
                     $value = DateTimeImmutable::createFromFormat(
                         'U.v',
-                        sprintf('%d.%03d', $value / 1000, $value % 1000)
+                        sprintf('%d.%03d', intdiv($milliseconds, 1000), $milliseconds % 1000)
                     );
                 } elseif ($mapFromJson->conversion === MapFromJson::STRING_TO_ACTION) {
-                    $value = AssetsAction::tryFrom($value) ?? AssetsAction::Other;
+                    $value = (is_string($value) ? AssetsAction::tryFrom($value) : null) ?? AssetsAction::Other;
                 } elseif ($mapFromJson->conversion === MapFromJson::STRING_TO_ID) {
+                    if (!is_string($value)) {
+                        continue;
+                    }
+
                     $value = new AssetId($value);
                 }
             }
@@ -62,9 +71,17 @@ abstract class Response
             } elseif ($parameterType === 'bool') {
                 $value = boolval($value);
             } elseif ($parameterType === 'int') {
+                if (!is_scalar($value)) {
+                    continue;
+                }
+
                 $value = intval($value);
             } elseif ($parameterType === 'string') {
-                $value = trim($value);
+                if (!is_scalar($value)) {
+                    continue;
+                }
+
+                $value = trim(strval($value));
             }
 
             $result[$parameterName] = $value;
@@ -118,6 +135,29 @@ abstract class Response
         }
 
         return new ReflectionClass(static::class)->newInstanceArgs($args);
+    }
+
+
+    /**
+     * Create a list of responses from a decoded JSON array of objects; non-object items are skipped
+     *
+     * @return list<static>
+     */
+    public static function createListFromJson(mixed $json): array
+    {
+        if (!is_array($json)) {
+            return [];
+        }
+
+        $list = [];
+
+        foreach ($json as $item) {
+            if (is_array($item)) {
+                $list[] = static::createFromJson(AssetsUtils::toJsonObject($item));
+            }
+        }
+
+        return $list;
     }
 
 

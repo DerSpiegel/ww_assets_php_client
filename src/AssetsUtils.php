@@ -29,11 +29,31 @@ class AssetsUtils
     {
         $json = json_decode($jsonString, true, 512, JSON_THROW_ON_ERROR);
 
-        if (isset($json['errorcode']) && isset($json['message'])) {
-            throw AssetsException::createFromCode($json['message'], intval($json['errorcode']));
+        if (!is_array($json)) {
+            throw new AssetsException(sprintf('%s: JSON response is not an object', __METHOD__));
         }
 
-        return $json;
+        if (isset($json['errorcode'], $json['message']) && is_scalar($json['message']) && is_scalar($json['errorcode'])) {
+            throw AssetsException::createFromCode(strval($json['message']), intval($json['errorcode']));
+        }
+
+        return self::toJsonObject($json);
+    }
+
+
+    /**
+     * Narrow a decoded JSON value to a JSON object (string-keyed array), or an empty array if it is not an array
+     *
+     * @return array<string, mixed>
+     */
+    public static function toJsonObject(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        /** @var array<string, mixed> $value */
+        return $value;
     }
 
 
@@ -62,9 +82,11 @@ class AssetsUtils
     public static function cleanUpUnchangedMetadataFields(array &$updateMetadata, array $currentMetadata): void
     {
         foreach ($updateMetadata as $key => $newValue) {
-            if (isset($currentMetadata[$key]['value'])) {
+            $currentField = $currentMetadata[$key] ?? null;
+
+            if (is_array($currentField) && isset($currentField['value'])) {
                 // case of dates, sizes, and any formatted metadata fields
-                $oldValue = $currentMetadata[$key]['value'];
+                $oldValue = $currentField['value'];
             } elseif (isset($currentMetadata[$key])) {
                 // all other cases
                 $oldValue = $currentMetadata[$key];
@@ -78,29 +100,47 @@ class AssetsUtils
             if ($isArray) {
                 // Special handling for arrays of values: We don't care about the order of values
 
-                if (!is_array($oldValue)) {
-                    $oldValue = (strlen((string)$oldValue) === 0) ? [] : [$oldValue];
-                } else {
-                    $oldValue = array_unique($oldValue);
-                }
+                $oldValues = self::metadataValueToStringList($oldValue);
+                $newValues = self::metadataValueToStringList($newValue);
 
-                if (!is_array($newValue)) {
-                    $newValue = (strlen($newValue) === 0) ? [] : [$newValue];
-                } else {
-                    $newValue = array_unique($newValue);
-                }
-
-                if ((count($oldValue) === count($newValue)) && empty(array_diff($oldValue, $newValue))) {
+                if ((count($oldValues) === count($newValues)) && empty(array_diff($oldValues, $newValues))) {
                     unset($updateMetadata[$key]);
                 }
             } else {
                 // String representations should be good to compare (?)
 
-                if ((string)$oldValue === (string)$newValue) {
+                if (self::metadataValueToString($oldValue) === self::metadataValueToString($newValue)) {
                     unset($updateMetadata[$key]);
                 }
             }
         }
+    }
+
+
+    /**
+     * Unique string representations of a metadata value; an empty scalar value results in an empty list
+     *
+     * @return string[]
+     */
+    private static function metadataValueToStringList(mixed $value): array
+    {
+        if (is_array($value)) {
+            return array_unique(array_map(self::metadataValueToString(...), $value));
+        }
+
+        $string = self::metadataValueToString($value);
+
+        return ($string === '') ? [] : [$string];
+    }
+
+
+    private static function metadataValueToString(mixed $value): string
+    {
+        if (is_scalar($value) || $value === null || $value instanceof \Stringable) {
+            return (string)$value;
+        }
+
+        return json_encode($value, JSON_THROW_ON_ERROR);
     }
 
 

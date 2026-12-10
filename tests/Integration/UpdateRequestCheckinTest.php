@@ -107,9 +107,12 @@ class UpdateRequestCheckinTest extends IntegrationFixture
         $assetId = $assetResponse->id;
         $this->assertNotNull($assetId);
 
+        $fp = fopen($tmpFile, 'r');
+        $this->assertNotFalse($fp);
+
         new UpdateRequest($this->assetsClient,
             id: $assetId,
-            filedata: fopen($tmpFile, 'r'),
+            filedata: $fp,
             keepMetadata: $keepMetadata
         )();
 

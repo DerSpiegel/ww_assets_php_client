@@ -41,13 +41,11 @@ class AssetResponse extends Response
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['thumbnailHits']) && is_array($json['thumbnailHits'])) {
-            $result['thumbnailHits'] = new AssetResponseCollection(
-                ...array_map(AssetResponse::createFromJson(...), array_values($json['thumbnailHits']))
-            );
+            $result['thumbnailHits'] = new AssetResponseCollection(...AssetResponse::createListFromJson($json['thumbnailHits']));
         }
 
         foreach (['originalUrl', 'previewUrl', 'thumbnailUrl'] as $key) {
-            if (!empty($json[$key])) {
+            if (isset($json[$key]) && is_string($json[$key]) && $json[$key] !== '') {
                 $result[$key] = new Uri($json[$key]);
             }
         }
