@@ -1,5 +1,7 @@
 # Change Log
 
+## 13.0.0 - 2026-12-10
+
 Backward incompatible API change: Renamed all *List classes to *Collection (e. g., AssetResponseList to AssetResponseCollection).
 These classes no longer extend ArrayIterator. They are now immutable; add() and the ArrayIterator methods are gone.
 Pass all items to the constructor instead, and use toArray() instead of getArrayCopy(). New helper methods: isEmpty(), first().
