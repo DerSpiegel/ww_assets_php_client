@@ -3,7 +3,7 @@
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
 use DerSpiegel\WoodWingAssetsClient\AssetId;
-use DerSpiegel\WoodWingAssetsClient\AssetsActionList;
+use DerSpiegel\WoodWingAssetsClient\AssetsActionCollection;
 use DerSpiegel\WoodWingAssetsClient\AssetsClient;
 use DerSpiegel\WoodWingAssetsClient\Request;
 
@@ -18,7 +18,7 @@ class HistoryRequest extends Request
     public function __construct(
         AssetsClient $assetsClient,
         readonly ?AssetId $id = null,
-        readonly ?AssetsActionList $actions = null,
+        readonly ?AssetsActionCollection $actions = null,
         readonly HistoryDetailLevel $detailLevel = HistoryDetailLevel::CustomActions,
         readonly int $start = 0,
         readonly ?int $num = null

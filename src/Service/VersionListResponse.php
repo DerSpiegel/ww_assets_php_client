@@ -11,7 +11,7 @@ class VersionListResponse extends Response
 {
     public function __construct(
         readonly ?ResponseInterface $httpResponse = null,
-        readonly ?VersionResponseList $hits = null,
+        readonly ?VersionResponseCollection $hits = null,
         #[MapFromJson] readonly int $totalHits = 0,
     ) {
     }
@@ -26,7 +26,7 @@ class VersionListResponse extends Response
         }
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new VersionResponseList();
+            $result['hits'] = new VersionResponseCollection();
 
             foreach ($json['hits'] as $hitJson) {
                 // Strange format: Older versions are wrapped in a "hit" object, the latest is not
@@ -34,7 +34,7 @@ class VersionListResponse extends Response
                     $hitJson = $hitJson['hit'];
                 }
 
-                $result['hits']->addValue(VersionResponse::createFromJson($hitJson));
+                $result['hits']->add(VersionResponse::createFromJson($hitJson));
             }
         }
 

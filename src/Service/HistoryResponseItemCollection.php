@@ -6,7 +6,7 @@ use ArrayIterator;
 use InvalidArgumentException;
 
 
-class HistoryResponseItemList extends ArrayIterator
+class HistoryResponseItemCollection extends ArrayIterator
 {
     public function __construct(HistoryResponseItem ...$values)
     {
@@ -40,9 +40,8 @@ class HistoryResponseItemList extends ArrayIterator
 
 
     // Custom, type-safe method for appending an item
-    public function addValue(HistoryResponseItem $value): void
+    public function add(HistoryResponseItem $value): void
     {
         parent::offsetSet(null, $value);
     }
-
 }

@@ -14,7 +14,7 @@ class SearchResponse extends Response
 {
     public function __construct(
         readonly ?ResponseInterface $httpResponse = null,
-        readonly ?AssetResponseList $hits = null,
+        readonly ?AssetResponseCollection $hits = null,
         #[MapFromJson] readonly array $facets = [],
         #[MapFromJson] readonly int $firstResult = 0,
         #[MapFromJson] readonly int $maxResultHits = 0,
@@ -32,10 +32,10 @@ class SearchResponse extends Response
         }
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new AssetResponseList();
+            $result['hits'] = new AssetResponseCollection();
 
             foreach ($json['hits'] as $hitJson) {
-                $result['hits']->addValue(AssetResponse::createFromJson($hitJson));
+                $result['hits']->add(AssetResponse::createFromJson($hitJson));
             }
         }
 

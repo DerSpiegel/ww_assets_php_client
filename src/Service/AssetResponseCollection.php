@@ -1,26 +1,26 @@
 <?php
 
-namespace DerSpiegel\WoodWingAssetsClient\Api;
+namespace DerSpiegel\WoodWingAssetsClient\Service;
 
 use ArrayIterator;
 use InvalidArgumentException;
 
 
-class FolderResponseList extends ArrayIterator
+class AssetResponseCollection extends ArrayIterator
 {
-    public function __construct(FolderResponse ...$values)
+    public function __construct(AssetResponse ...$values)
     {
         parent::__construct($values);
     }
 
 
-    public function current(): FolderResponse
+    public function current(): AssetResponse
     {
         return parent::current();
     }
 
 
-    public function offsetGet(mixed $key): FolderResponse
+    public function offsetGet(mixed $key): AssetResponse
     {
         return parent::offsetGet($key);
     }
@@ -29,9 +29,9 @@ class FolderResponseList extends ArrayIterator
     // It's not possible to make the $value argument type-safe, so we throw an exception instead
     public function offsetSet(mixed $key, mixed $value): void
     {
-        if (!($value instanceof FolderResponse)) {
+        if (!($value instanceof AssetResponse)) {
             throw new InvalidArgumentException(
-                sprintf('%s: Only <FolderResponse> supported, got <%s>', __METHOD__, get_class($value))
+                sprintf('%s: Only <AssetResponse> supported, got <%s>', __METHOD__, get_class($value))
             );
         }
 
@@ -40,7 +40,7 @@ class FolderResponseList extends ArrayIterator
 
 
     // Custom, type-safe method for appending an item
-    public function addValue(FolderResponse $value): void
+    public function add(AssetResponse $value): void
     {
         parent::offsetSet(null, $value);
     }

@@ -6,7 +6,7 @@ use ArrayIterator;
 use InvalidArgumentException;
 
 
-class VersionResponseList extends ArrayIterator
+class VersionResponseCollection extends ArrayIterator
 {
     public function __construct(VersionResponse ...$values)
     {
@@ -40,7 +40,7 @@ class VersionResponseList extends ArrayIterator
 
 
     // Custom, type-safe method for appending an item
-    public function addValue(VersionResponse $value): void
+    public function add(VersionResponse $value): void
     {
         parent::offsetSet(null, $value);
     }

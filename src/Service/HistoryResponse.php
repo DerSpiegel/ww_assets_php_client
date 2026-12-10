@@ -15,7 +15,7 @@ class HistoryResponse extends Response
     public function __construct(
         readonly ?ResponseInterface $httpResponse = null,
         #[MapFromJson] readonly int $totalHits = 0,
-        readonly ?HistoryResponseItemList $hits = null
+        readonly ?HistoryResponseItemCollection $hits = null
     ) {
     }
 
@@ -25,10 +25,10 @@ class HistoryResponse extends Response
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new HistoryResponseItemList();
+            $result['hits'] = new HistoryResponseItemCollection();
 
             foreach ($json['hits'] as $hitJson) {
-                $result['hits']->addValue(HistoryResponseItem::createFromJson($hitJson));
+                $result['hits']->add(HistoryResponseItem::createFromJson($hitJson));
             }
         }
 

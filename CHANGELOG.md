@@ -1,5 +1,7 @@
 # Change Log
 
+Backward incompatible API change: Rename *List classes to *Collection (e. g., AssetResponseList to AssetResponseCollection).
+
 Add static code analysis using PHPStan.
 
 ## 12.1.0 - 2026-12-09

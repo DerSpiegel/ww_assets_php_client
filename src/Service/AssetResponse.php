@@ -24,7 +24,7 @@ class AssetResponse extends Response
         readonly ?Uri $previewUrl = null,
         readonly ?Uri $thumbnailUrl = null,
         #[MapFromJson] readonly array $relation = [],
-        readonly ?AssetResponseList $thumbnailHits = null,
+        readonly ?AssetResponseCollection $thumbnailHits = null,
         #[MapFromJson] readonly string $originalStoragePath = '',
     ) {
     }
@@ -35,10 +35,10 @@ class AssetResponse extends Response
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['thumbnailHits']) && is_array($json['thumbnailHits'])) {
-            $result['thumbnailHits'] = new AssetResponseList();
+            $result['thumbnailHits'] = new AssetResponseCollection();
 
             foreach ($json['thumbnailHits'] as $hitJson) {
-                $result['thumbnailHits']->addValue(AssetResponse::createFromJson($hitJson));
+                $result['thumbnailHits']->add(AssetResponse::createFromJson($hitJson));
             }
         }
 
