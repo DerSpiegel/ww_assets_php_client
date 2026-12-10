@@ -189,7 +189,8 @@ class AssetsUtils
         // Add Elasticsearch escape filter, and make it the default
 
         $escaper = $twig->getRuntime(EscaperRuntime::class);
-        $escaper->setEscaper('query', function ($string, $charset) {
+        // Twig passes non-string values (e.g. null) through to custom escapers, despite its PHPDoc saying string
+        $escaper->setEscaper('query', function (?string $string, string $charset): string {
             return AssetsUtils::escapeForElasticsearch($string ?? '');
         });
 

@@ -5,6 +5,7 @@ namespace DerSpiegel\WoodWingAssetsClient;
 use DateTimeImmutable;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionClass;
+use ReflectionNamedType;
 
 
 abstract class Response
@@ -16,7 +17,8 @@ abstract class Response
 
         foreach ($mapping as $mapFromJson) {
             $parameterName = $mapFromJson->parameter->getName();
-            $parameterType = $mapFromJson->parameter->getType()->getName();
+            $reflectionType = $mapFromJson->parameter->getType();
+            $parameterType = ($reflectionType instanceof ReflectionNamedType) ? $reflectionType->getName() : '';
             $nameInJson = $mapFromJson->name;
 
             if (!isset($json[$nameInJson])) {
