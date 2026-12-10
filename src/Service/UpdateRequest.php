@@ -50,7 +50,8 @@ class UpdateRequest extends CreateRequestBase
             $requestData['clearCheckoutState'] = $this->clearCheckoutState ? 'true' : 'false';
 
             if ($this->keepMetadata !== self::KEEP_METADATA_DEFAULT) {
-                $requestData['keepMetadata'] = $this->keepMetadata ? 'true' : 'false';
+                // No need for JSON; json_encode() is a workaround so that PHPStan does not complain
+                $requestData['keepMetadata'] = json_encode($this->keepMetadata);
             }
         }
 

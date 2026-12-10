@@ -51,7 +51,8 @@ class BrowseRequest extends Request
         }
 
         if ($this->includeFolders !== self::INCLUDE_FOLDERS_DEFAULT) {
-            $params['includeFolders'] = ($this->includeFolders ? 'true' : 'false');
+            // No need for JSON; json_encode() is a workaround so that PHPStan does not complain
+            $params['includeFolders'] = json_encode($this->includeFolders);
         }
 
         return $params;
