@@ -20,6 +20,11 @@ abstract class Response
         $result = [];
 
         foreach ($mapping as $mapFromJson) {
+            // Always set by getJsonMapping(), only null when PHP instantiates the attribute itself
+            if ($mapFromJson->parameter === null) {
+                continue;
+            }
+
             $parameterName = $mapFromJson->parameter->getName();
             $reflectionType = $mapFromJson->parameter->getType();
             $parameterType = ($reflectionType instanceof ReflectionNamedType) ? $reflectionType->getName() : '';
@@ -82,9 +87,13 @@ abstract class Response
     {
         $mapping = [];
 
-        $reflection = new ReflectionClass(static::class);
+        $constructor = new ReflectionClass(static::class)->getConstructor();
 
-        foreach ($reflection->getConstructor()->getParameters() as $parameter) {
+        if ($constructor === null) {
+            return $mapping;
+        }
+
+        foreach ($constructor->getParameters() as $parameter) {
             foreach ($parameter->getAttributes(MapFromJson::class) as $attribute) {
                 $name = $attribute->getArguments()['name'] ?? $parameter->getName();
                 $conversion = $attribute->getArguments()['conversion'] ?? null;

@@ -22,7 +22,7 @@ class MoveRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         $source = sprintf('%s/%s', IntegrationUtils::getAssetsTestsFolder(), $sourceFilename);
         $target = sprintf('%s/Moved%s', IntegrationUtils::getAssetsTestsFolder(), $sourceFilename);

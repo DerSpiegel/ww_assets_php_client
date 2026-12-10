@@ -16,7 +16,7 @@ class CheckoutRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?AssetId $id = null,
+        readonly AssetId $id,
         readonly bool $download = false
     ) {
         parent::__construct($assetsClient);

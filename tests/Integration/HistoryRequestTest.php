@@ -21,7 +21,7 @@ class HistoryRequestTest extends IntegrationFixture
         );
 
         $assetId = $assetResponse->id;
-        $this->assertNotEmpty($assetId);
+        $this->assertNotNull($assetId);
 
         new HistoryRequest($this->assetsClient, id: $assetId)();
 

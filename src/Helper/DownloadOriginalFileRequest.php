@@ -40,8 +40,12 @@ class DownloadOriginalFileRequest extends Request
     {
         if ($this->assetResponse !== null) {
             $assetResponse = $this->assetResponse;
-        } else {
+        } elseif ($this->assetId !== null) {
             $assetResponse = new SearchAssetRequest($this->assetsClient, assetId: $this->assetId)();
+        } else {
+            throw new BadFunctionCallException(
+                sprintf("%s: Both assetId and assetResponse are null - one of them must be given", __METHOD__)
+            );
         }
 
         if ($assetResponse->originalUrl === null) {

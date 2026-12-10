@@ -24,6 +24,10 @@ final readonly class VersionResponseCollection extends TypedCollection
         $result = [];
 
         foreach ($this as $key => $value) {
+            if ($value->versionNumber === null) {
+                continue;
+            }
+
             $result[$value->versionNumber] = $key;
         }
 

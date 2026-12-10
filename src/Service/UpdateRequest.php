@@ -22,7 +22,7 @@ class UpdateRequest extends CreateRequestBase
      */
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?AssetId $id = null,
+        readonly AssetId $id,
         mixed $filedata = null,
         array $metadata = [],
         array $metadataToReturn = ['all'],

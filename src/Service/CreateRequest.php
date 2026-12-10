@@ -54,7 +54,7 @@ class CreateRequest extends CreateRequestBase
             'Asset created',
             [
                 'method' => __METHOD__,
-                'assetId' => $assetResponse->id->id,
+                'assetId' => $assetResponse->id?->id,
                 'metadata' => $metadata
             ]
         );

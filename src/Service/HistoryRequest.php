@@ -17,7 +17,7 @@ class HistoryRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?AssetId $id = null,
+        readonly AssetId $id,
         readonly ?AssetsActionCollection $actions = null,
         readonly HistoryDetailLevel $detailLevel = HistoryDetailLevel::CustomActions,
         readonly int $start = 0,

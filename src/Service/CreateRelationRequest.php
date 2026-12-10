@@ -17,9 +17,9 @@ class CreateRelationRequest extends Request
 {
     public function __construct(
         AssetsClient $assetsClient,
-        readonly ?RelationType $relationType = null,
-        readonly ?AssetId $target1Id = null,
-        readonly ?AssetId $target2Id = null
+        readonly RelationType $relationType,
+        readonly AssetId $target1Id,
+        readonly AssetId $target2Id
     ) {
         parent::__construct($assetsClient);
     }
