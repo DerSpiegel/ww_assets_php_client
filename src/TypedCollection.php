@@ -3,8 +3,8 @@
 namespace DerSpiegel\WoodWingAssetsClient;
 
 use ArrayAccess;
-use ArrayIterator;
 use Countable;
+use Generator;
 use IteratorAggregate;
 use LogicException;
 use OutOfBoundsException;
@@ -39,11 +39,11 @@ abstract readonly class TypedCollection implements IteratorAggregate, Countable,
 
 
     /**
-     * @return ArrayIterator<int, T>
+     * @return Generator<int, T>
      */
-    public function getIterator(): ArrayIterator
+    public function getIterator(): Generator
     {
-        return new ArrayIterator($this->items);
+        yield from $this->items;
     }
 
 
