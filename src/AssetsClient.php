@@ -144,7 +144,7 @@ class AssetsClient
                 case 'PUT':
                 default:
                     // send data as application/json
-                    $options[RequestOptions::BODY] = json_encode($data);
+                    $options[RequestOptions::BODY] = json_encode($data) ?: null;
                     $options[RequestOptions::HEADERS]['Content-Type'] = 'application/json';
                     break;
             }
