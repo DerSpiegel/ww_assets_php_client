@@ -45,6 +45,7 @@
     "phpunit/phpunit": "^13"
   },
   "scripts": {
-    "unit-tests": "vendor/bin/phpunit tests/Unit"
+    "unit-tests": "vendor/bin/phpunit tests/Unit",
+    "phpstan": "vendor/bin/phpstan analyse --no-progress --memory-limit=1G"
   }
 }
