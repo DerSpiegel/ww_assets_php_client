@@ -26,16 +26,13 @@ class VersionListResponse extends Response
         }
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new VersionResponseCollection();
-
-            foreach ($json['hits'] as $hitJson) {
-                // Strange format: Older versions are wrapped in a "hit" object, the latest is not
-                if (isset($hitJson['hit'])) {
-                    $hitJson = $hitJson['hit'];
-                }
-
-                $result['hits']->add(VersionResponse::createFromJson($hitJson));
-            }
+            $result['hits'] = new VersionResponseCollection(
+                ...array_map(
+                    // Strange format: Older versions are wrapped in a "hit" object, the latest is not
+                    fn(array $hitJson) => VersionResponse::createFromJson($hitJson['hit'] ?? $hitJson),
+                    array_values($json['hits'])
+                )
+            );
         }
 
         return $result;

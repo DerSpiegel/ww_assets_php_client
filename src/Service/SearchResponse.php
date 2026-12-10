@@ -32,11 +32,9 @@ class SearchResponse extends Response
         }
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new AssetResponseCollection();
-
-            foreach ($json['hits'] as $hitJson) {
-                $result['hits']->add(AssetResponse::createFromJson($hitJson));
-            }
+            $result['hits'] = new AssetResponseCollection(
+                ...array_map(AssetResponse::createFromJson(...), array_values($json['hits']))
+            );
         }
 
         return $result;

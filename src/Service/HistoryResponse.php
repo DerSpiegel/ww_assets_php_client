@@ -25,11 +25,9 @@ class HistoryResponse extends Response
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['hits']) && is_array($json['hits'])) {
-            $result['hits'] = new HistoryResponseItemCollection();
-
-            foreach ($json['hits'] as $hitJson) {
-                $result['hits']->add(HistoryResponseItem::createFromJson($hitJson));
-            }
+            $result['hits'] = new HistoryResponseItemCollection(
+                ...array_map(HistoryResponseItem::createFromJson(...), array_values($json['hits']))
+            );
         }
 
         return $result;

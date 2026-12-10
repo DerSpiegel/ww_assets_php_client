@@ -2,50 +2,23 @@
 
 namespace DerSpiegel\WoodWingAssetsClient\Service;
 
-use ArrayIterator;
-use InvalidArgumentException;
+use DerSpiegel\WoodWingAssetsClient\TypedCollection;
 
 
-class VersionResponseCollection extends ArrayIterator
+/**
+ * @extends TypedCollection<VersionResponse>
+ */
+final readonly class VersionResponseCollection extends TypedCollection
 {
-    public function __construct(VersionResponse ...$values)
+    public function __construct(VersionResponse ...$items)
     {
-        parent::__construct($values);
+        parent::__construct(...$items);
     }
 
 
-    public function current(): VersionResponse
-    {
-        return parent::current();
-    }
-
-
-    public function offsetGet(mixed $key): VersionResponse
-    {
-        return parent::offsetGet($key);
-    }
-
-
-    // It's not possible to make the $value argument type-safe, so we throw an exception instead
-    public function offsetSet(mixed $key, mixed $value): void
-    {
-        if (!($value instanceof VersionResponse)) {
-            throw new InvalidArgumentException(
-                sprintf('%s: Only <VersionResponse> supported, got <%s>', __METHOD__, get_class($value))
-            );
-        }
-
-        parent::offsetSet($key, $value);
-    }
-
-
-    // Custom, type-safe method for appending an item
-    public function add(VersionResponse $value): void
-    {
-        parent::offsetSet(null, $value);
-    }
-
-
+    /**
+     * @return array<array-key, int> Collection keys, indexed and sorted by version number
+     */
     public function keysByVersionNumber(): array
     {
         $result = [];

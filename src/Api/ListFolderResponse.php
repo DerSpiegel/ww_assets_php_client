@@ -26,11 +26,9 @@ class ListFolderResponse extends Response
         }
 
         if (isset($json['folders']) && is_array($json['folders'])) {
-            $result['folders'] = new FolderResponseCollection();
-
-            foreach ($json['folders'] as $folderJson) {
-                $result['folders']->add(FolderResponse::createFromJson($folderJson));
-            }
+            $result['folders'] = new FolderResponseCollection(
+                ...array_map(FolderResponse::createFromJson(...), array_values($json['folders']))
+            );
         }
 
         return $result;

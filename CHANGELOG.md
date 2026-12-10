@@ -1,6 +1,11 @@
 # Change Log
 
-Backward incompatible API change: Rename *List classes to *Collection (e. g., AssetResponseList to AssetResponseCollection).
+Backward incompatible API change: Renamed all *List classes to *Collection (e. g., AssetResponseList to AssetResponseCollection).
+These classes no longer extend ArrayIterator. They are now immutable; add() and the ArrayIterator methods are gone.
+Pass all items to the constructor instead, and use toArray() instead of getArrayCopy(). New helper methods: isEmpty(), first().
+Nested foreach loops over the same collection now work correctly.
+
+Fix HistoryRequest sending an empty "actions" parameter when given an empty AssetsActionCollection.
 
 Add static code analysis using PHPStan.
 

@@ -35,11 +35,9 @@ class AssetResponse extends Response
         $result = parent::applyJsonMapping($json);
 
         if (isset($json['thumbnailHits']) && is_array($json['thumbnailHits'])) {
-            $result['thumbnailHits'] = new AssetResponseCollection();
-
-            foreach ($json['thumbnailHits'] as $hitJson) {
-                $result['thumbnailHits']->add(AssetResponse::createFromJson($hitJson));
-            }
+            $result['thumbnailHits'] = new AssetResponseCollection(
+                ...array_map(AssetResponse::createFromJson(...), array_values($json['thumbnailHits']))
+            );
         }
 
         foreach (['originalUrl', 'previewUrl', 'thumbnailUrl'] as $key) {

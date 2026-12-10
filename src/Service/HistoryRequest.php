@@ -39,14 +39,14 @@ class HistoryRequest extends Request
             $data['num'] = $this->num;
         }
 
-        if (($this->detailLevel === HistoryDetailLevel::CustomActions) && (!empty($this->actions))) {
+        if (($this->detailLevel === HistoryDetailLevel::CustomActions) && ($this->actions !== null) && (!$this->actions->isEmpty())) {
             $data['actions'] = implode(
                 ',',
                 array_map(
                     function ($value) {
                         return $value->value;
                     },
-                    $this->actions->getArrayCopy()
+                    $this->actions->toArray()
                 )
             );
         }
