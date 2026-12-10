@@ -152,11 +152,13 @@ class AssetsUtils
      */
     public static function escapeForElasticsearch(string $queryTerm): string
     {
-        static $keys = array();
-        static $values = array();
+        /** @var list<string> $keys */
+        static $keys = [];
+        /** @var list<string> $values */
+        static $values = [];
 
         if (empty($keys)) {
-            $replacements = array(
+            $replacements = [
                 ">" => "", // cannot be safely encoded
                 "<" => "", // cannot be safely encoded
                 "\\" => "\\\\", // must be done first to not double encode later backslashes!
@@ -179,7 +181,7 @@ class AssetsUtils
                 "?" => "\\?",
                 ":" => "\\:",
                 "/" => "\\/",
-            );
+            ];
 
             $keys = array_keys($replacements);
             $values = array_values($replacements);

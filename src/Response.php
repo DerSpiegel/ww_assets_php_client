@@ -112,8 +112,18 @@ abstract class Response
 
         foreach ($constructor->getParameters() as $parameter) {
             foreach ($parameter->getAttributes(MapFromJson::class) as $attribute) {
-                $name = $attribute->getArguments()['name'] ?? $parameter->getName();
-                $conversion = $attribute->getArguments()['conversion'] ?? null;
+                $arguments = $attribute->getArguments();
+                $name = $arguments['name'] ?? $parameter->getName();
+                $conversion = $arguments['conversion'] ?? null;
+
+                if (!is_string($name)) {
+                    throw new \LogicException(sprintf('%s: MapFromJson name for parameter "%s" must be a string', static::class, $parameter->getName()));
+                }
+
+                if ($conversion !== null && !is_string($conversion)) {
+                    throw new \LogicException(sprintf('%s: MapFromJson conversion for parameter "%s" must be a string', static::class, $parameter->getName()));
+                }
+
                 $mapping[] = new MapFromJson($name, $parameter, $conversion);
                 break;
             }

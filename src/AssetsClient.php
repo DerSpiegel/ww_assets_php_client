@@ -175,7 +175,9 @@ class AssetsClient
         $this->health->setServiceIsAvailable(true);
 
         // store cookies for further requests
-        $this->cookies = $jar->toArray();
+        /** @var array<int, array<string, mixed>> $cookies Guzzle's CookieJar::toArray() lacks a precise return type */
+        $cookies = $jar->toArray();
+        $this->cookies = $cookies;
 
         return $response;
     }
